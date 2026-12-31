@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+def assinatura = rootProject.file('assinatura.properties')
+def props = new Properties()
+if (assinatura.exists()) assinatura.withInputStream { props.load(it) }
+
+android {
+    namespace 'br.pedro.desenhar'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'br.pedro.desenhar'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (assinatura.exists()) {
+                storeFile file(props['storeFile'])
+                storePassword props['storePassword']
+                keyAlias props['keyAlias']
+                keyPassword props['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    androidResources { noCompress += ['json.gz'] }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+
+}
