@@ -14,6 +14,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.util.Base64;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -72,6 +73,11 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(0xFFF7F4EE);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
+        // caneta: entrega cada ponto assim que chega, sem esperar o lote do próximo quadro (menos atraso)
+        web.setOnTouchListener((v, ev) -> {
+            if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && ev.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS) v.requestUnbufferedDispatch(ev);
+            return false;
+        });
         boolean depurar = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         try {   // para testes: "adb shell setprop debug.pedro.webview 1" libera a depuração do WebView
             Class<?> sp = Class.forName("android.os.SystemProperties");
